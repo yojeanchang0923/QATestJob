@@ -1,6 +1,8 @@
 # QATestJob
 
 A small static page for web UI automation practice, inspired by the kinds of controls found on Ultimate QA's Complicated Page. This is an original sample implementation, not a copy of that page.
+##### URL:
+https://qatestjob.yojeanchang.workers.dev/
 
 ## Run
 
