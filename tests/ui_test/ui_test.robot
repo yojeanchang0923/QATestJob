@@ -27,7 +27,7 @@ Button Section Has Three Visible Buttons And Behaves Correctly
 
     Click    [data-testid="action-secondary"]
     Get Text    id=button-status    ==    The page accent changed.
-    ${changed_heading_color}=    Get Style    id=buttons h2    color
+    ${changed_heading_color}=    Get Style    css=#buttons h2    color
     Should Not Be Equal    ${changed_heading_color}    ${initial_heading_color}
 
     Fill Text    id=name    Sample User
@@ -39,7 +39,7 @@ Button Section Has Three Visible Buttons And Behaves Correctly
 
     Click    [data-testid="action-reset"]
     Get Text    id=button-status    ==    The page has been reset.
-    ${reset_heading_color}=    Get Style    id=buttons h2    color
+    ${reset_heading_color}=    Get Style    css=#buttons h2    color
     Should Be Equal    ${reset_heading_color}    ${initial_heading_color}
     Get Property    id=name    value    ==    ${EMPTY}
     Get Property    id=email    value    ==    ${EMPTY}
