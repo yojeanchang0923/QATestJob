@@ -6,7 +6,7 @@ Test Teardown    Close Browser
 
 *** Variables ***
 ${BASE_URL}     https://qatestjob.yojeanchang.workers.dev
-${UI_URL}       ${BASE_URL}?lang=us
+${UI_URL}       ${BASE_URL}?lang=en
 @{CONTACT_ELEMENTS}    id=name    id=email    id=topic    id=message    id=subscribe    [data-testid="contact-submit"]    id=form-status
 @{LOGIN_ELEMENTS}      id=username    id=password    id=show-password    [data-testid="login-submit"]    id=forgot-button    id=login-status    id=details-toggle
 
@@ -47,7 +47,25 @@ Button Section Has Three Visible Buttons And Behaves Correctly
     Get Property    id=password    value    ==    ${EMPTY}
     Wait For Elements State    id=details-panel    hidden
 
+Navigation Switches Between Sections
+    Click    css=#section-navigation [data-section="forms"]
+    Wait For Elements State    id=forms    visible
+    Wait For Elements State    id=buttons    hidden
+    Get Text    css=#section-navigation [aria-current="page"]    ==    Forms
+    Click    css=#section-navigation [data-section="login"]
+    Wait For Elements State    id=login    visible
+    Wait For Elements State    id=forms    hidden
+
+Language Popup Offers English Japanese And Traditional Chinese
+    Click    css=#language-switcher summary
+    Wait For Elements State    css=.language-menu [data-lang="en"]    visible
+    Wait For Elements State    css=.language-menu [data-lang="ja"]    visible
+    Wait For Elements State    css=.language-menu [data-lang="zh"]    visible
+    Get Text    css=.language-menu [data-lang="zh"]    ==    🇹🇼 繁體中文
+
 Contact Form Shows All Controls
+    Click    css=#section-navigation [data-section="forms"]
+    Wait For Elements State    id=forms    visible
     FOR    ${selector}    IN    @{CONTACT_ELEMENTS}
         Wait For Elements State    ${selector}    visible
     END
@@ -57,6 +75,8 @@ Contact Form Shows All Controls
     Get Text    label[for="message"]    ==    Message
 
 Login Panel Shows All Controls And Expandable Fields
+    Click    css=#section-navigation [data-section="login"]
+    Wait For Elements State    id=login    visible
     FOR    ${selector}    IN    @{LOGIN_ELEMENTS}
         Wait For Elements State    ${selector}    visible
     END
@@ -69,6 +89,14 @@ Login Panel Shows All Controls And Expandable Fields
     Wait For Elements State    id=favorite-color    visible
     Wait For Elements State    input[name="experience"][value="beginner"]    visible
     Wait For Elements State    input[name="experience"][value="experienced"]    visible
+
+Drag And Drop Updates Drop Area Status
+    Click    css=#section-navigation [data-section="drag-drop"]
+    Wait For Elements State    id=drag-drop    visible
+    Get Text    id=drop-status    ==    No item selected
+    Drag And Drop    [data-testid="drag-item-alpha"]    [data-testid="drop-zone"]
+    Get Text    id=dropped-item    ==    First item
+    Get Text    id=drop-status    ==    Dropped item - First item
 
 *** Keywords ***
 Open Sample Page
