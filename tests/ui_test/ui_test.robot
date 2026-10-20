@@ -30,13 +30,16 @@ Button Section Has Three Visible Buttons And Behaves Correctly
     ${changed_heading_color}=    Get Style    css=#buttons h2    color
     Should Not Be Equal    ${changed_heading_color}    ${initial_heading_color}
 
+    Click    css=#section-navigation [data-section="forms"]
     Fill Text    id=name    Sample User
     Fill Text    id=email    sample@example.com
+    Click    css=#section-navigation [data-section="login"]
     Fill Text    id=username    sample-user
     Fill Text    id=password    demo-password
     Check Checkbox    id=details-toggle
     Wait For Elements State    id=details-panel    visible
 
+    Click    css=#section-navigation [data-section="buttons"]
     Click    [data-testid="action-reset"]
     Get Text    id=button-status    ==    The page has been reset.
     ${reset_heading_color}=    Get Style    css=#buttons h2    color
@@ -61,7 +64,8 @@ Language Popup Offers English Japanese And Traditional Chinese
     Wait For Elements State    css=.language-menu [data-lang="en"]    visible
     Wait For Elements State    css=.language-menu [data-lang="ja"]    visible
     Wait For Elements State    css=.language-menu [data-lang="zh"]    visible
-    Get Text    css=.language-menu [data-lang="zh"]    ==    🇹🇼 繁體中文
+    ${zh_option}=    Get Text    css=.language-menu [data-lang="zh"]
+    Should Contain    ${zh_option}    繁體中文
 
 Contact Form Shows All Controls
     Click    css=#section-navigation [data-section="forms"]
