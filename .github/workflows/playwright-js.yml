@@ -9,7 +9,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   playwright-js:
@@ -26,36 +26,62 @@ jobs:
 
       - name: Install Playwright
         run: |
-          npm install --no-save @playwright/test
+          npm install --no-save @playwright/test allure-playwright
           npx playwright install --with-deps chromium
 
       - name: Run Playwright JS API and UI tests
         env:
+          # 將手動觸發時輸入的 base_url 參數傳入環境變數
           INPUT_BASE_URL: ${{ inputs.base_url }}
         run: |
+          # 1. 判斷是否未輸入自訂網址 (-z 代表字串為空)
           if [ -z "$INPUT_BASE_URL" ]; then
+            # 啟動 Python 內建的簡易 HTTP Server，於背景 (&) 在本機 8080 port 提供目前 commit 的靜態網頁，並將 log 導向 /tmp/playwright-http.log
             python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/playwright-http.log 2>&1 &
+            # 輪詢檢查 (最多 30 次、每次間隔 1 秒)，等待本機 HTTP Server 啟動就緒
             for attempt in $(seq 1 30); do
               if curl --fail --silent http://127.0.0.1:8080/ > /dev/null; then
-                break
+                break # 連線成功即跳出迴圈
               fi
               sleep 1
             done
+            # 最後再次確認伺服器可正常回應 (若仍失敗會直接中止並報錯，避免後續測試全數失敗)
             curl --fail --silent http://127.0.0.1:8080/ > /dev/null
+            # 設定測試目標 BASE_URL 為本機啟動的伺服器
             export BASE_URL="http://127.0.0.1:8080"
           else
+            # 若手動觸發時有填寫 base_url，則直接使用該外部網址進行測試
             export BASE_URL="$INPUT_BASE_URL"
           fi
+          # 2. 組合 UI 測試專用的英文版網址 (供 ui_test.spec.ts 使用)
           export UI_URL="${BASE_URL}/?lang=en"
+          # 3. 執行 Playwright API 與 UI 測試，同時輸出終端機列表 (list) 與 Allure 測試結果 (allure-playwright)
           npx playwright test \
             tests/api/api_test.spec.ts \
             tests/ui_test/playwright/ui_test.spec.ts \
-            --reporter=list,html
+            --reporter=list,allure-playwright
 
-      - name: Upload Playwright HTML report
+      - name: Get Allure history from gh-pages
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/checkout@v6
+        continue-on-error: true
         with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 14
+          ref: gh-pages
+          path: gh-pages-history
+
+      - name: Generate Allure report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.9
+        with:
+          allure_results: allure-results
+          allure_history: allure-history
+          gh_pages: gh-pages-history
+          keep_reports: 20
+
+      - name: Publish Allure report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
