@@ -9,7 +9,7 @@ on:
         default: ""
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   playwright-js:
@@ -28,6 +28,9 @@ jobs:
         run: |
           npm install --no-save @playwright/test allure-playwright
           npx playwright install --with-deps chromium
+
+      - name: Install Allure CLI
+        run: npm install --global allure-commandline
 
       - name: Run Playwright JS API and UI tests
         env:
@@ -62,7 +65,7 @@ jobs:
             --reporter=list,allure-playwright
 
       - name: Get Allure history from gh-pages
-        if: always()
+        if: always() && hashFiles('allure-results/**') != ''
         uses: actions/checkout@v6
         continue-on-error: true
         with:
@@ -70,16 +73,21 @@ jobs:
           path: gh-pages-history
 
       - name: Generate Allure report
-        if: always()
-        uses: simple-elf/allure-report-action@v1.9
-        with:
-          allure_results: allure-results
-          allure_history: allure-history
-          gh_pages: gh-pages-history
-          keep_reports: 20
+        if: always() && hashFiles('allure-results/**') != ''
+        run: |
+          mkdir -p allure-history
+          if [ -d gh-pages-history ]; then
+            cp -R gh-pages-history/. allure-history/
+          fi
+          allure generate allure-results --clean --output allure-report
+          mkdir -p "allure-history/${GITHUB_RUN_NUMBER}"
+          cp -R allure-report/. "allure-history/${GITHUB_RUN_NUMBER}/"
+          cp -R allure-report/. allure-history/
+          printf '%s\n' "${GITHUB_RUN_NUMBER}" > allure-history/last-history
+          find allure-history -maxdepth 1 -type d -name '[0-9]*' | sort -nr | tail -n +21 | xargs -r rm -rf
 
       - name: Publish Allure report to GitHub Pages
-        if: always()
+        if: always() && hashFiles('allure-history/**') != ''
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
