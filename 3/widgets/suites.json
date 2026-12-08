@@ -1,0 +1,1 @@
+{"total":2,"items":[{"uid":"96c65242c2c11ce0a27a93b1203559fb","name":"tests/ui_test/playwright/ui_test.spec.ts","statistic":{"failed":0,"broken":0,"skipped":0,"passed":7,"unknown":0,"total":7}},{"uid":"07e844fe9e8f9dce383eeb6d0c8d9dfb","name":"tests/api/api_test.spec.ts","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}}]}
